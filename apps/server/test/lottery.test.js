@@ -142,3 +142,38 @@ test('draw endpoint accepts a stable request ID', async () => {
     database.close();
   }
 });
+
+test('ten paid draws exhaust registration points and the next request is rejected', async () => {
+  const database = new DatabaseSync(':memory:');
+  initializeDatabase(database);
+  const { app } = createApp(database);
+  const server = await new Promise((resolve, reject) => {
+    const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
+    listener.on('error', reject);
+  });
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const post = (path, body) => fetch(base + path, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const member = await (await post('/members/register', { phone: '13800138005' })).json();
+    for (let index = 0; index < 10; index++) {
+      const response = await post('/lottery/draw', { memberId: member.memberId, requestId: `draw-${index}` });
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).pointsCost, 100);
+    }
+    const response = await post('/lottery/draw', { memberId: member.memberId, requestId: 'insufficient' });
+    assert.equal(response.status, 409);
+    assert.match((await response.json()).error, /积分不足/);
+    assert.equal(database.prepare('SELECT balance FROM point_accounts WHERE member_id = ?').get(member.memberId).balance, 0);
+    assert.equal(database.prepare("SELECT COUNT(*) AS count FROM point_ledger WHERE type = 'debit'").get().count, 10);
+    const failedOrder = database.prepare("SELECT id, result, prize_id FROM draw_orders WHERE request_id = 'insufficient'").get();
+    assert.equal(failedOrder.result, null);
+    assert.equal(failedOrder.prize_id, null);
+    assert.equal(database.prepare('SELECT COUNT(*) AS count FROM inventory_txn WHERE order_id = ?').get(failedOrder.id).count, 0);
+    assert.equal((await post('/lottery/draw', { memberId: member.memberId, requestId: 'insufficient' })).status, 409);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    database.close();
+  }
+});

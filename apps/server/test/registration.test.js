@@ -30,6 +30,24 @@ test('registration is idempotent and preserves the current balance', () => {
   }
 });
 
+test('switching phone numbers keeps each member balance independent', () => {
+  const database = createDatabase();
+  try {
+    const points = createPointsService(database);
+    const members = createMemberService(database, points);
+    const first = members.register('13800138000', 'first');
+    assert.equal(points.debit(first.memberId, 'first-order'), true);
+    const second = members.register('13800138001', 'second');
+    assert.notEqual(first.memberId, second.memberId);
+    assert.equal(second.balance, 1000);
+    assert.equal(members.register('13800138000', 'switch-back').balance, 900);
+    assert.equal(points.getBalance(second.memberId), 1000);
+    assert.equal(database.prepare("SELECT COUNT(*) AS count FROM point_ledger WHERE type = 'grant'").get().count, 2);
+  } finally {
+    database.close();
+  }
+});
+
 test('pending registration recovers after failure and never grants twice', () => {
   const database = createDatabase();
   try {

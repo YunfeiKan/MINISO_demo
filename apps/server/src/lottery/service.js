@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import { selectPrize } from './select-prize.js';
 
 const prizes = [
   { id: 'first', level: '一等奖', weight: 100, stock: 3 },
@@ -71,9 +72,7 @@ export function createLotteryService(database, members, points, inventory, choos
           const candidates = database.prepare('SELECT * FROM prize_items WHERE active = 1').all()
             .filter(item => item.initial_stock === null || inventory.available(item.id));
           const total = candidates.reduce((sum, item) => sum + item.probability, 0);
-          if (total <= 0) throw new Error('奖池未配置');
-          let selected = chooseRandom(total);
-          prize = candidates.find(item => { selected -= item.probability; return selected < 0; });
+          prize = selectPrize(candidates, chooseRandom);
           database.prepare("UPDATE draw_orders SET prize_id = ?, result = ?, status = 'selected', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(prize.id, prize.level, order.id);
           console.log(JSON.stringify({ requestId: order.request_id, module: 'lottery', action: 'select_prize', orderId: order.id, strategy: 'B', candidates: candidates.map(item => ({ prizeId: item.id, weight: item.probability })), totalWeight: total, selectedPrizeId: prize.id, time: new Date().toISOString() }));
         }

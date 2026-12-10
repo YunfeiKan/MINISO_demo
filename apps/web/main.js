@@ -34,7 +34,9 @@ function text(tag, value, className) {
 
 async function refreshMember() {
   if (!memberId) return;
-  const member = await api(`/members/${encodeURIComponent(memberId)}`);
+  const requestedMemberId = memberId;
+  const member = await api(`/members/${encodeURIComponent(requestedMemberId)}`);
+  if (requestedMemberId !== memberId) return;
   byId('balance').textContent = member.balance ?? '—';
   byId('member-status').textContent = '会员已就绪';
   drawButton.disabled = false;
@@ -43,7 +45,9 @@ async function refreshMember() {
 
 async function refreshOrders() {
   if (!memberId) return;
-  const { orders } = await api(`/members/${encodeURIComponent(memberId)}/orders`);
+  const requestedMemberId = memberId;
+  const { orders } = await api(`/members/${encodeURIComponent(requestedMemberId)}/orders`);
+  if (requestedMemberId !== memberId) return;
   const container = byId('orders');
   container.replaceChildren();
   if (!orders.length) container.append(text('p', '还没有抽奖记录', 'empty'));
@@ -60,7 +64,7 @@ async function refreshOrders() {
       button.addEventListener('click', async () => {
         button.disabled = true;
         try {
-          await post('/lottery/refund', { memberId, orderId: order.id });
+          await post('/lottery/refund', { memberId: requestedMemberId, orderId: order.id });
           show('退款成功，积分和库存已回补。');
           await refreshAll();
         } catch (error) { show(error.message, true); button.disabled = false; }
@@ -78,7 +82,7 @@ async function refreshDashboard() {
   container.replaceChildren();
   const stats = text('div', '', 'stats');
   const auditLabel = data.audit.status === 'ok' ? '通过' : data.audit.status === 'pending' ? '处理中' : '存在差异';
-  for (const [label, value] of [['积分账户总额', data.pointsTotal], ['积分流水', `${data.ledgerCount} 笔`], ['对账状态', auditLabel]]) {
+  for (const [label, value] of [['全部会员积分总额', data.pointsTotal], ['全部会员积分流水', `${data.ledgerCount} 笔`], ['对账状态', auditLabel]]) {
     const item = text('div', '', 'stat'); item.append(text('span', label), text('strong', String(value))); stats.append(item);
   }
   container.append(stats);
@@ -105,6 +109,15 @@ byId('register-form').addEventListener('submit', async event => {
     if (pendingDraw && pendingDraw.memberId !== member.memberId) {
       show('上一位会员有未确认的抽奖，请先切回该会员并重试。', true);
       return;
+    }
+    if (memberId !== member.memberId) {
+      byId('balance').textContent = member.balance;
+      byId('member-status').textContent = '正在切换会员';
+      byId('orders').replaceChildren(text('p', '正在加载订单…', 'empty'));
+      byId('draw-result').textContent = '准备好了吗？';
+      byId('draw-order').textContent = '点击按钮开始抽奖';
+      drawButton.disabled = true;
+      byId('refresh-orders').disabled = true;
     }
     memberId = member.memberId;
     localStorage.setItem('yoyo-member-id', memberId);

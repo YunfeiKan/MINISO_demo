@@ -8,6 +8,9 @@
   "scripts": {
     "db:init": "node src/cli-init-db.js",
     "start": "node src/server.js",
+    "demo": "node src/demo-server.js",
+    "simulate": "node src/simulate-cli.js",
+    "verify:probability": "node src/probability-cli.js",
     "test": "node --test"
   },
   "dependencies": {
