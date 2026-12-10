@@ -1,0 +1,5 @@
+node_modules/
+apps/server/*.db
+apps/server/*.db-journal
+apps/server/*.db-wal
+apps/server/*.db-shm

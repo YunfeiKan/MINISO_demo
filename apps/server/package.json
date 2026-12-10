@@ -1,0 +1,16 @@
+{
+  "name": "yoyo-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:init": "node src/cli-init-db.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.22.2"
+  }
+}

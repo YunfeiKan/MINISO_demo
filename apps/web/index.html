@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOYO 积分抽奖</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="container"><span class="brand">YOYO</span><span class="brand-subtitle">会员积分活动</span></div></header>
+  <main class="container">
+    <div class="heading"><div><p class="eyebrow">MEMBER REWARDS</p><h1>积分抽奖</h1><p>注册领取积分，试试今天的手气。</p></div><span class="badge">每次消耗 100 积分</span></div>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div class="layout">
+      <section class="card account"><div class="section-heading"><div><p class="eyebrow">01 / 会员</p><h2>注册或找回会员</h2></div></div><p class="muted">首次注册赠送 1,000 积分。</p>
+        <form id="register-form"><label for="phone">手机号</label><div class="input-row"><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="请输入手机号" required><button type="submit">确认</button></div></form>
+        <div class="balance"><span>当前积分</span><strong id="balance">—</strong><small id="member-status">注册后即可参与抽奖</small></div>
+      </section>
+      <section class="card draw"><div class="section-heading"><div><p class="eyebrow">02 / 抽奖</p><h2>兑换一次惊喜</h2></div><span class="pill">100 积分 / 次</span></div>
+        <div class="draw-content"><div><p class="draw-label">本次抽奖结果</p><p id="draw-result" class="draw-result">准备好了吗？</p><p id="draw-order" class="muted">点击按钮开始抽奖</p></div><button id="draw-button" class="draw-button" disabled>立即抽奖</button></div>
+        <p class="footnote">实物奖品数量有限，库存不足的奖项将不参与抽取。</p>
+      </section>
+    </div>
+    <section class="card orders"><div class="section-heading"><div><p class="eyebrow">03 / 记录</p><h2>我的抽奖订单</h2></div><button id="refresh-orders" class="text-button" disabled>刷新</button></div><p class="muted">中奖且未发货的订单可退回积分。</p><div id="orders"><p class="empty">注册后查看订单</p></div></section>
+    <section class="card dashboard"><div class="section-heading"><div><p class="eyebrow">04 / 数据</p><h2>活动数据与对账</h2></div><button id="refresh-dashboard" class="text-button">刷新数据</button></div><div id="dashboard"><p class="empty">正在加载活动数据…</p></div></section>
+  </main>
+  <footer class="container">YOYO · 积分抽奖活动演示</footer>
+</body>
+</html>
